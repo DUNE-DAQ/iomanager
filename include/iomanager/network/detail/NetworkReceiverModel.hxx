@@ -25,7 +25,7 @@ inline NetworkReceiverModel<Datatype>::NetworkReceiverModel(ConnectionId const& 
   try {
     get_receiver(std::chrono::milliseconds(1000));
   } catch (ConnectionNotFound const& ex) {
-    TLOG() << "Initial connection attempt failed: " << ex;
+    TLOG() << "Initial connection attempt failed for uid=" << conn_id.uid << ", data_type=" << conn_id.data_type;
   }
 }
 
@@ -58,7 +58,7 @@ NetworkReceiverModel<Datatype>::remove_callback()
     m_event_loop_runner->request_stop();
     m_event_loop_runner->join();
   } else if (m_event_loop_runner != nullptr) {
-    TLOG() << "Event loop can't be closed!";
+    TLOG() << "Event loop can't be closed when removing a callback for connection \"" << this->id().uid << "\"!";
   }
   m_event_loop_runner.reset(nullptr);
   // remove function.
@@ -80,6 +80,14 @@ NetworkReceiverModel<Datatype>::unsubscribe(std::string topic)
   if (NetworkManager::get().is_pubsub_connection(this->m_conn)) {
     std::dynamic_pointer_cast<ipm::Subscriber>(m_network_receiver_ptr)->unsubscribe(topic);
   }
+}
+
+template<typename Datatype>
+inline bool
+NetworkReceiverModel<Datatype>::is_ready_for_receiving(Receiver::timeout_t timeout)
+{
+  get_receiver(timeout);
+  return (m_network_receiver_ptr != nullptr);
 }
 
 template<typename Datatype>
@@ -171,7 +179,7 @@ NetworkReceiverModel<Datatype>::add_callback_impl(std::function<void(MessageType
     // This ensures that add_callback_impl and remove_callback are not processing concurrently
     std::lock_guard<std::mutex> lk(m_callback_mutex);
   }
-  TLOG() << "Registering callback.";
+  TLOG() << "Registering callback for connection \"" << this->id().uid << "\".";
   m_callback = callback;
   // start event loop (thread that calls when receive happens). remove_callback() is called in the destructor, so this
   // will never go out-of-scope while this is running

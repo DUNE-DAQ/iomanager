@@ -58,6 +58,7 @@ public:
   virtual void remove_callback() = 0;
   virtual void subscribe(std::string topic) = 0;
   virtual void unsubscribe(std::string topic) = 0;
+  virtual bool is_ready_for_receiving(Receiver::timeout_t timeout) = 0;
 };
 
 } // namespace dunedaq::iomanager

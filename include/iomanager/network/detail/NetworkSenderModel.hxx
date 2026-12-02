@@ -73,6 +73,13 @@ NetworkSenderModel<Datatype>::is_ready_for_sending(Sender::timeout_t timeout) //
 }
 
 template<typename Datatype>
+inline bool
+NetworkSenderModel<Datatype>::is_pubsub_connection()
+{
+  return NetworkManager::get().is_pubsub_connection(this->id());
+}
+
+template<typename Datatype>
 inline void
 NetworkSenderModel<Datatype>::get_sender(Sender::timeout_t const& timeout)
 {
@@ -84,7 +91,7 @@ NetworkSenderModel<Datatype>::get_sender(Sender::timeout_t const& timeout)
       m_network_sender_ptr = NetworkManager::get().get_sender(this->id());
 
       if (NetworkManager::get().is_pubsub_connection(this->id())) {
-        TLOG() << "Setting topic to " << this->id().data_type;
+        TLOG() << "Setting topic to " << this->id().data_type << " for connection " << this->id().uid;
         m_topic = this->id().data_type;
       }
     } catch (ers::Issue const& ex) {
@@ -114,7 +121,7 @@ NetworkSenderModel<Datatype>::write_network(MessageType& message, Sender::timeou
   try {
     m_network_sender_ptr->send(serialized.data(), serialized.size(), extend_first_timeout(timeout), m_topic);
   } catch (ipm::SendTimeoutExpired const& ex) {
-    TLOG() << "Timeout detected, removing sender to re-acquire connection";
+    TLOG() << "Timeout detected, removing sender to re-acquire connection for \"" << this->id().uid << "\"";
     NetworkManager::get().remove_sender(this->id());
     m_network_sender_ptr = nullptr;
     throw;
@@ -149,7 +156,7 @@ NetworkSenderModel<Datatype>::try_write_network(MessageType& message, Sender::ti
   auto res =
     m_network_sender_ptr->send(serialized.data(), serialized.size(), extend_first_timeout(timeout), m_topic, true);
   if (!res) {
-    TLOG() << "Timeout detected, removing sender to re-acquire connection";
+    TLOG() << "Timeout detected, removing sender to re-acquire connection for \"" << this->id().uid << "\"";
     NetworkManager::get().remove_sender(this->id());
     m_network_sender_ptr = nullptr;
   }

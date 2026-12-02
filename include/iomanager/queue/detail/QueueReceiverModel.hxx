@@ -126,4 +126,12 @@ QueueReceiverModel<Datatype>::remove_callback()
   // remove function.
 }
 
+template<typename Datatype>
+inline bool
+QueueReceiverModel<Datatype>::is_ready_for_receiving(Receiver::timeout_t /*timeout*/)
+{
+  // Queues are always ready
+  return true;
+}
+
 } // namespace dunedaq::iomanager

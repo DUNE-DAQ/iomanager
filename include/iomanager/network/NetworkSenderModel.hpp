@@ -39,6 +39,8 @@ public:
 
   bool is_ready_for_sending(Sender::timeout_t timeout) override;
 
+  bool is_pubsub_connection() override;
+
 private:
   void get_sender(Sender::timeout_t const& timeout);
 
