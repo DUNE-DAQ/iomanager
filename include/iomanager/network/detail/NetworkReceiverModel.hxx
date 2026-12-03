@@ -91,6 +91,13 @@ NetworkReceiverModel<Datatype>::is_ready_for_receiving(Receiver::timeout_t timeo
 }
 
 template<typename Datatype>
+inline bool
+NetworkReceiverModel<Datatype>::is_pubsub_connection()
+{
+  return NetworkManager::get().is_pubsub_connection(this->id());
+}
+
+template<typename Datatype>
 inline void
 NetworkReceiverModel<Datatype>::get_receiver(Receiver::timeout_t timeout)
 {

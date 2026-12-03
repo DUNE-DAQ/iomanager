@@ -134,4 +134,12 @@ QueueReceiverModel<Datatype>::is_ready_for_receiving(Receiver::timeout_t /*timeo
   return true;
 }
 
+template<typename Datatype>
+inline bool
+QueueReceiverModel<Datatype>::is_pubsub_connection()
+{
+  // Queues don't have a sense of pub-sub like network connections do
+  return false;
+}
+
 } // namespace dunedaq::iomanager

@@ -157,6 +157,42 @@ IOManager::remove_callback(std::string const& uid, std::string const& tag)
   receiver->remove_callback();
 }
 
+template<typename Datatype>
+inline void
+IOManager::check_sender_readiness(std::string const& uid, IOManager::timeout_t timeout)
+{
+  bool is_ready = false;
+  TLOG_DEBUG(0) << "Checking sender readiness for connection " << uid;
+
+  auto sender = get_sender<Datatype>(uid);
+  is_ready = sender->is_ready_for_sending(timeout);
+  TLOG_DEBUG(0) << "The sender for \"" << uid << "\" " << (is_ready ? "is" : "is not") << " ready.";
+
+  if (sender->is_pubsub_connection()) {
+    auto receiver = get_receiver<Datatype>(uid);
+    is_ready = receiver->is_ready_for_receiving(timeout);
+    TLOG_DEBUG(0) << "The receiver for \"" << uid << "\" " << (is_ready ? "is" : "is not") << " ready.";
+  }
+}
+
+template<typename Datatype>
+inline void
+IOManager::check_receiver_readiness(std::string const& uid, IOManager::timeout_t timeout)
+{
+  bool is_ready = false;
+  TLOG_DEBUG(0) << "Checking receiver readiness for connection " << uid;
+
+  auto receiver = get_receiver<Datatype>(uid);
+  is_ready = receiver->is_ready_for_receiving(timeout);
+  TLOG_DEBUG(0) << "The receiver for \"" << uid << "\" " << (is_ready ? "is" : "is not") << " ready.";
+
+  if (!receiver->is_pubsub_connection()) {
+    auto sender = get_sender<Datatype>(uid);
+    is_ready = sender->is_ready_for_sending(timeout);
+    TLOG_DEBUG(0) << "The sender for \"" << uid << "\" " << (is_ready ? "is" : "is not") << " ready.";
+  }
+}
+
 } // namespace iomanager
 
 // Helper functions
