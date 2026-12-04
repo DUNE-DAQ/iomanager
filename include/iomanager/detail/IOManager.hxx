@@ -164,10 +164,14 @@ IOManager::check_sender_readiness(std::string const& uid, IOManager::timeout_t t
   bool is_ready = false;
   TLOG_DEBUG(0) << "Checking sender readiness for connection " << uid;
 
+  // check that the requested sender is ready
   auto sender = get_sender<Datatype>(uid);
   is_ready = sender->is_ready_for_sending(timeout);
   TLOG_DEBUG(0) << "The sender for \"" << uid << "\" " << (is_ready ? "is" : "is not") << " ready.";
 
+  // Also check that an corresponding receiver would be ready.
+  // This is only done when the sender is the "bind" side of the connection,
+  // i.e. when the connection is pub-sub.
   if (sender->is_pubsub_connection()) {
     auto receiver = get_receiver<Datatype>(uid);
     is_ready = receiver->is_ready_for_receiving(timeout);
@@ -182,11 +186,16 @@ IOManager::check_receiver_readiness(std::string const& uid, IOManager::timeout_t
   bool is_ready = false;
   TLOG_DEBUG(0) << "Checking receiver readiness for connection " << uid;
 
+  // check that the requested receiver is ready
   auto receiver = get_receiver<Datatype>(uid);
   is_ready = receiver->is_ready_for_receiving(timeout);
   TLOG_DEBUG(0) << "The receiver for \"" << uid << "\" " << (is_ready ? "is" : "is not") << " ready.";
 
-  if (!receiver->is_pubsub_connection()) {
+  // Also check that an corresponding sender would be ready.
+  // This is only done when the receiver is the "bind" side of the connection,
+  // i.e. when the connection is a network connection and *not* pub-sub.
+  auto data_type = datatype_to_string<Datatype>();
+  if (!QueueRegistry::get().has_queue(uid, data_type) && !receiver->is_pubsub_connection()) {
     auto sender = get_sender<Datatype>(uid);
     is_ready = sender->is_ready_for_sending(timeout);
     TLOG_DEBUG(0) << "The sender for \"" << uid << "\" " << (is_ready ? "is" : "is not") << " ready.";
