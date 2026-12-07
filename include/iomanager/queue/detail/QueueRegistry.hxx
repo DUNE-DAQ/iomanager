@@ -11,6 +11,7 @@ template<typename T>
 std::shared_ptr<Queue<T>>
 QueueRegistry::get_queue(const std::string& name)
 {
+  std::lock_guard<std::mutex> lk(m_get_queue_mutex);
 
   auto queue_it = m_queue_registry.find(name);
   if (queue_it != m_queue_registry.end()) {

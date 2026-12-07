@@ -22,6 +22,7 @@
 
 #include <map>
 #include <memory>
+#include <mutex>
 #include <set>
 #include <string>
 #include <vector>
@@ -95,6 +96,8 @@ private:
   QueueRegistry& operator=(const QueueRegistry&) = delete;
   QueueRegistry(QueueRegistry&&) = delete;
   QueueRegistry& operator=(QueueRegistry&&) = delete;
+
+  std::mutex m_get_queue_mutex;
 };
 
 } // namespace dunedaq::iomanager
