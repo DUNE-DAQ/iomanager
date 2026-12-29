@@ -55,6 +55,14 @@ QueueSenderModel<Datatype>::is_ready_for_sending(Sender::timeout_t /*timeout*/) 
 }
 
 template<typename Datatype>
+inline bool
+QueueSenderModel<Datatype>::is_pubsub_connection()
+{
+  // Queues don't have a sense of pub-sub like network connections do
+  return false;
+}
+
+template<typename Datatype>
 inline QueueSenderModel<Datatype>::QueueSenderModel(QueueSenderModel&& other)
   : SenderConcept<Datatype>(other.m_conn.uid)
   , m_queue(std::move(other.m_queue))

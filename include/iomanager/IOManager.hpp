@@ -37,6 +37,8 @@ class IOManager
 {
 
 public:
+  using timeout_t = std::chrono::milliseconds;
+
   static std::shared_ptr<IOManager> get()
   {
     if (!s_instance)
@@ -91,6 +93,12 @@ public:
   void remove_callback(std::string const& uid, std::string const& tag);
 
   std::set<std::string> get_datatypes(std::string const& uid);
+
+  template<typename Datatype>
+  void check_sender_readiness(std::string const& uid, IOManager::timeout_t timeout);
+
+  template<typename Datatype>
+  void check_receiver_readiness(std::string const& uid, IOManager::timeout_t timeout);
 
 private:
   IOManager() {}

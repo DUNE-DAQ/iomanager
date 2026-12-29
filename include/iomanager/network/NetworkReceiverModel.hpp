@@ -44,6 +44,10 @@ public:
   void subscribe(std::string topic) override;
   void unsubscribe(std::string topic) override;
 
+  bool is_ready_for_receiving(Receiver::timeout_t timeout) override;
+
+  bool is_pubsub_connection() override;
+
 private:
   void get_receiver(Receiver::timeout_t timeout);
 

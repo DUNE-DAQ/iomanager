@@ -47,6 +47,10 @@ public:
   void subscribe(std::string) override {}
   void unsubscribe(std::string) override {}
 
+  bool is_ready_for_receiving(Sender::timeout_t timeout) override;
+
+  bool is_pubsub_connection() override;
+
 private:
   std::function<void(Datatype&)> m_callback;
   std::unique_ptr<std::jthread> m_event_loop_runner;
