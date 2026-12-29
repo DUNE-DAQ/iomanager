@@ -108,4 +108,28 @@
  <attr name="queue_type" type="enum" val="kUnknown"/>
 </obj>
 
+<obj class="Queue" id="test_queue_A">
+ <attr name="data_type" type="string" val="int"/>
+ <attr name="send_timeout_ms" type="u32" val="10"/>
+ <attr name="recv_timeout_ms" type="u32" val="10"/>
+ <attr name="capacity" type="u32" val="10"/>
+ <attr name="queue_type" type="enum" val="kStdDeQueue"/>
+</obj>
+
+<obj class="Queue" id="test_queue_B">
+ <attr name="data_type" type="string" val="int"/>
+ <attr name="send_timeout_ms" type="u32" val="10"/>
+ <attr name="recv_timeout_ms" type="u32" val="10"/>
+ <attr name="capacity" type="u32" val="10"/>
+ <attr name="queue_type" type="enum" val="kStdDeQueue"/>
+</obj>
+
+<obj class="Queue" id="test_queue_C">
+ <attr name="data_type" type="string" val="int"/>
+ <attr name="send_timeout_ms" type="u32" val="10"/>
+ <attr name="recv_timeout_ms" type="u32" val="10"/>
+ <attr name="capacity" type="u32" val="10"/>
+ <attr name="queue_type" type="enum" val="kStdDeQueue"/>
+</obj>
+
 </oks-data>
