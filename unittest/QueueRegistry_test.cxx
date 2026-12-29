@@ -81,9 +81,7 @@ BOOST_AUTO_TEST_CASE(ThreadSafeCreate)
   std::vector<std::thread> creators;
 
   for (int cdx = 0; cdx < num_creators; ++cdx) {
-    creators.emplace_back([&]() {
-      auto queue_ptr = QueueRegistry::get().get_queue<int>("test_queue_A");
-    });
+    creators.emplace_back([&]() { auto queue_ptr = QueueRegistry::get().get_queue<int>("test_queue_A"); });
   }
   for (auto& creator : creators) {
     creator.join();
@@ -91,9 +89,7 @@ BOOST_AUTO_TEST_CASE(ThreadSafeCreate)
   creators.clear();
 
   for (int cdx = 0; cdx < num_creators; ++cdx) {
-    creators.emplace_back([&]() {
-      auto queue_ptr = QueueRegistry::get().get_queue<int>("test_queue_B");
-    });
+    creators.emplace_back([&]() { auto queue_ptr = QueueRegistry::get().get_queue<int>("test_queue_B"); });
   }
   for (auto& creator : creators) {
     creator.join();
@@ -102,9 +98,7 @@ BOOST_AUTO_TEST_CASE(ThreadSafeCreate)
 
   num_creators = 3;
   for (int cdx = 0; cdx < num_creators; ++cdx) {
-    creators.emplace_back([&]() {
-      auto queue_ptr = QueueRegistry::get().get_queue<int>("test_queue_C");
-    });
+    creators.emplace_back([&]() { auto queue_ptr = QueueRegistry::get().get_queue<int>("test_queue_C"); });
   }
   for (auto& creator : creators) {
     creator.join();
