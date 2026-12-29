@@ -18,6 +18,7 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <thread>
 #include <type_traits>
 #include <vector>
 
@@ -61,6 +62,54 @@ BOOST_AUTO_TEST_CASE(CreateQueue)
   BOOST_REQUIRE_EXCEPTION(QueueRegistry::get().get_queue<int>("test_queue_unknown"),
                           QueueTypeUnknown,
                           [&](QueueTypeUnknown const&) { return true; });
+}
+
+BOOST_AUTO_TEST_CASE(ThreadSafeCreate)
+{
+  // The purpose of this test is to verify that multiple threads can call the
+  // QueueRegistry get_queue() method at the same time for a queue that hasn't
+  // been fully registered yet. The failure condition, as of December 2026, is
+  // that an Unhandled 'opmonlib::NonUniqueNodeName' exception will be thrown,
+  // and that will cause this test case to fail. The exception will produce a
+  // message like "[...MonitorableObject.cpp:46] test_queue_A already present
+  // in the node list of NULL.tree.queues". With mutex locking in
+  // QueueRegister::get_queue(), this test should pass.
+  // We do this check three times to increase the likelihood that we will trip
+  // the race condition.
+
+  int num_creators = 2;
+  std::vector<std::thread> creators;
+
+  for (int cdx = 0; cdx < num_creators; ++cdx) {
+    creators.emplace_back([&]() {
+      auto queue_ptr = QueueRegistry::get().get_queue<int>("test_queue_A");
+    });
+  }
+  for (auto& creator : creators) {
+    creator.join();
+  }
+  creators.clear();
+
+  for (int cdx = 0; cdx < num_creators; ++cdx) {
+    creators.emplace_back([&]() {
+      auto queue_ptr = QueueRegistry::get().get_queue<int>("test_queue_B");
+    });
+  }
+  for (auto& creator : creators) {
+    creator.join();
+  }
+  creators.clear();
+
+  num_creators = 3;
+  for (int cdx = 0; cdx < num_creators; ++cdx) {
+    creators.emplace_back([&]() {
+      auto queue_ptr = QueueRegistry::get().get_queue<int>("test_queue_C");
+    });
+  }
+  for (auto& creator : creators) {
+    creator.join();
+  }
+  creators.clear();
 }
 
 BOOST_AUTO_TEST_SUITE_END()
